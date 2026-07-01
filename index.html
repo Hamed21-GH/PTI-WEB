@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skoda Enyaq | Modern Telemetry Suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Modern Color Palette */
+        :root {
+            --primary-vibrant: #14b8a6; 
+            --primary-dark: #0f766e;
+            --accent-purple: #8b5cf6; 
+            --accent-purple-dark: #7c3aed;
+            --header-deep: #0e374d; 
+            --bg-page: #f0f3f5;
+            --bg-panel: #ffffff;
+            --bg-controls: #e6f7f6; 
+            --text-main: #273444;
+            --text-gray: #718096;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg-page);
+            margin: 0;
+            padding: 30px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Responsive Full-Width Card */
+        .main-card {
+            width: 90vw; 
+            max-width: 1600px; 
+            background: var(--bg-panel);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--header-deep);
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            margin: 8px 0 0 0;
+            font-size: 1.1rem;
+        }
+
+        /* Controls area styling */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 35px;
+            background: var(--bg-controls);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(20, 184, 166, 0.2); 
+        }
+
+        .file-selector-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--header-deep);
+        }
+
+        /* Modern input style */
+        select {
+            flex-grow: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+            font-size: 15px;
+            cursor: pointer;
+            outline: none;
+            transition: 0.3s;
+        }
+        
+        select:focus {
+            border-color: var(--primary-vibrant);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Unified modern button style */
+        button {
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0,0,0,0.15);
+        }
+
+        .btn-analyze { background: var(--primary-vibrant); }
+        .btn-analyze:hover { background: var(--primary-dark); }
+        .btn-download { background: var(--accent-purple); }
+        .btn-download:hover { background: var(--accent-purple-dark); }
+
+        #status {
+            font-size: 14px;
+            color: var(--header-deep);
+            font-weight: 600;
+            min-height: 20px;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-weight: bold;
+            background: #fee2e2;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            margin-top: 15px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+            border: 1px solid #ef4444;
+        }
+
+        /* Container for multiple charts */
+        .charts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Professional Chart Box */
+        .chart-box {
+            background: rgba(255,255,255, 0.5); 
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+            height: 450px; 
+            position: relative;
+        }
+
+        /* Chart Titles */
+        .chart-title {
+            text-align: center;
+            font-weight: 600;
+            color: var(--header-deep);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <div class="header">
+        <h2>Vehicle Telemetry Portal</h2>
+        <p class="subtitle">Secure G-Sensor Analytics & Multi-File Management</p>
+    </div>
+
+    <div class="controls-panel">
+        <div class="file-selector-group">
+            <label for="fileSelect">Telemetry Source:</label>
+            <select id="fileSelect">
+                </select>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-download" onclick="downloadSelected()">💾 Download Raw Data</button>
+            <button class="btn-analyze" onclick="analyzeSelected()">📊 Analyze & Visualize</button>
+        </div>
+
+        <div id="status">Dashboard Ready. Please select a file.</div>
+        <div id="errorDisplay" class="error-msg"></div>
+    </div>
+
+    <div class="charts-container" id="chartsContainer" style="display: none;">
+        <div class="chart-box">
+            <div class="chart-title">Full Measurement Trace</div>
+            <canvas id="myChartFull"></canvas>
+        </div>
+        <div class="chart-box">
+            <div class="chart-title">Detailed View: Range Around Minimum</div>
+            <canvas id="myChartZoom"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Variables to hold chart instances so we can destroy them before redrawing
+    let chartFullInstance = null;
+    let chartZoomInstance = null;
+
+    // 1. Automatically called when the page loads
+    window.onload = async function() {
+        const status = document.getElementById('status');
+        const errorDisplay = document.getElementById('errorDisplay');
+        
+        try {
+            status.innerText = "⏳ Loading vehicle directory...";
+            
+            // Load the JSON file generated by the Rust script
+            const response = await fetch('file_list.json');
+            if (!response.ok) throw new Error("file_list.json could not be found.");
+            
+            const directoryData = await response.json();
+            
+            // Navigate to the root of the portal data to process all tests dynamically
+            const portalData = directoryData.pti_portal;
+            
+            // Populate the dropdown with all available tests and vehicles
+            populateDropdown(portalData);
+            
+            status.innerText = "✅ Dashboard ready. Please select a file.";
+        } catch (e) {
+            errorDisplay.style.display = 'block';
+            errorDisplay.innerHTML = "❌ <b>Error loading file_list.json:</b> Please ensure you are running this on a local server environment (e.g., Live Server).";
+            status.innerText = "";
+            console.error(e);
+        }
+    };
+
+    // 2. Dynamically populate the select element with all available tests and vehicles
+    function populateDropdown(portalData) {
+        const select = document.getElementById('fileSelect');
+        select.innerHTML = ''; 
+        
+        for (const testName in portalData) {
+            const vehiclesData = portalData[testName];
+            
+            for (const vehicle in vehiclesData) {
+                const files = vehiclesData[vehicle];
+                
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = `${testName} | ${vehicle}`; 
+                
+                files.forEach((fileObj) => {
+                    const option = document.createElement('option');
+                    option.value = fileObj.path; 
+                    option.text = fileObj.filename;
+                    optgroup.appendChild(option);
+                });
+                
+                select.appendChild(optgroup);
+            }
+        }
+    }
+
+    function getSelectedUrl() {
+        return document.getElementById('fileSelect').value;
+    }
+
+    // Function 1: Direct File Download
+    function downloadSelected() {
+        const path = getSelectedUrl();
+        if (!path) {
+            alert("Please select a file first.");
+            return;
+        }
+        window.open(path, '_blank');
+        document.getElementById('status').innerText = "✅ Download request initiated.";
+    }
+
+    // Function 2: Core Analysis - Fetches Excel, Parses, and Charts
+    async function analyzeSelected() {
+        const path = getSelectedUrl(); 
+        if (!path) return;
+
+        const status = document.getElementById('status');
+        const errorDisplay = document.getElementById('errorDisplay');
+        const chartsContainer = document.getElementById('chartsContainer');
+        
+        // Reset UI before processing
+        errorDisplay.style.display = 'none';
+        chartsContainer.style.display = 'none';
+        status.innerText = `⏳ Loading Excel file (${path})...`;
+
+        try {
+            // Fetch the file as an arrayBuffer for SheetJS
+            const response = await fetch(path);
+            if (!response.ok) throw new Error("Excel file could not be loaded.");
+            
+            const arrayBuffer = await response.arrayBuffer();
+            status.innerText = "⚙️ Extracting data from 'Rohdaten' (This may take a moment)...";
+
+            // Parse Workbook using SheetJS
+            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            const sheetName = "Rohdaten"; 
+            const worksheet = workbook.Sheets[sheetName];
+            
+            if (!worksheet) throw new Error("Worksheet 'Rohdaten' is missing in this file.");
+
+            // Convert worksheet to JSON array
+            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            const labelsFull = [], dataPointsFull = [];
+
+            // Skip header row 1 and map data. Note the negative sign (-) to invert AccX as requested
+            for (let i = 1; i < jsonData.length; i++) {
+                if (jsonData[i][0] !== undefined && jsonData[i][1] !== undefined) {
+                    labelsFull.push(jsonData[i][0]);
+                    dataPointsFull.push(-jsonData[i][1]); // Inverted AccX, laut Herr Prof.
+                }
+            }
+
+            // --- Logic for the second (zoomed) chart ---
+            // 1. Find the index of the minimum value in the inverted data
+            let minIndex = 0;
+            let minValue = Infinity;
+            for (let i = 0; i < dataPointsFull.length; i++) {
+                if (dataPointsFull[i] < minValue) {
+                    minValue = dataPointsFull[i];
+                    minIndex = i;
+                }
+            }
+
+            // 2. Define the slice range (-200 to +200 around the minimum) ##### muss ich fragen 
+            let startIndex = Math.max(0, minIndex - 200);
+            let endIndex = Math.min(dataPointsFull.length, minIndex + 200);
+
+            // 3. Create the new arrays for the zoomed chart
+            const labelsZoom = labelsFull.slice(startIndex, endIndex);
+            const dataPointsZoom = dataPointsFull.slice(startIndex, endIndex);
+
+            // Extract filename from path for the status display
+            const filename = path.split('/').pop();
+            status.innerText = "✅ Visualizing: " + filename;
+            chartsContainer.style.display = 'flex'; // Make charts visible
+            
+            // Render both charts
+            renderChart('myChartFull', chartFullInstance, labelsFull, dataPointsFull, `AccX (Inverted) - ${filename}`, (newChart) => { chartFullInstance = newChart; });
+            renderChart('myChartZoom', chartZoomInstance, labelsZoom, dataPointsZoom, `Zoomed AccX - ${filename}`, (newChart) => { chartZoomInstance = newChart; });
+
+        } catch (e) {
+            errorDisplay.style.display = 'block';
+            errorDisplay.innerHTML = `❌ <b>Analysis Error:</b><br>${e.message}<br><small>Ensure you are using a local server and the file path is correct.</small>`;
+            status.innerText = "";
+            console.error(e);
+        }
+    }
+
+    // Function 3: Reusable Chart Rendering Logic
+    function renderChart(canvasId, chartInstanceVar, labels, data, labelName, updateInstanceVar) {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        // Prevent canvas collision glitching on update
+        if (chartInstanceVar) chartInstanceVar.destroy();
+        
+        let newChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: labelName,
+                    data: data,
+                    borderColor: '#14b8a6', 
+                    backgroundColor: 'rgba(20, 184, 166, 0.05)', 
+                    borderWidth: 2,
+                    fill: true,
+                    pointRadius: 0 
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, 
+                plugins: {
+                    legend: { display: true, position: 'top' }
+                },
+                scales: {
+                    x: { 
+                        title: { display: true, text: 'Time (s)' } // Correct X-Axis Label
+                    },
+                    y: { 
+                        title: { display: true, text: 'Acceleration (m/s²)' }, // Correct Y-Axis Label
+                        grid: { color: 'rgba(0,0,0,0.05)' } 
+                    }
+                }
+            }
+        });
+        
+        // Pass the newly created chart instance back to the global variable
+        updateInstanceVar(newChart);
+    }
+</script>
+</body>
+</html>

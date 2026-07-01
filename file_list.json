@@ -1,0 +1,80 @@
+{
+  "pti_portal": {
+    "Test_04": {
+      "Fzg001_Skoda_Enyaq": [
+        {
+          "filename": "GSensorData_2025-11-20_132620.xlsx",
+          "path": "Data_PTI/Test_04/Fzg001_Skoda_Enyaq/GSensorData_2025-11-20_132620.xlsx"
+        },
+        {
+          "filename": "GSensorData_2025-11-20_133106.xlsx",
+          "path": "Data_PTI/Test_04/Fzg001_Skoda_Enyaq/GSensorData_2025-11-20_133106.xlsx"
+        },
+        {
+          "filename": "GSensorData_2025-11-20_133805.xlsx",
+          "path": "Data_PTI/Test_04/Fzg001_Skoda_Enyaq/GSensorData_2025-11-20_133805.xlsx"
+        },
+        {
+          "filename": "GSensorData_2025-11-20_134322.xlsx",
+          "path": "Data_PTI/Test_04/Fzg001_Skoda_Enyaq/GSensorData_2025-11-20_134322.xlsx"
+        },
+        {
+          "filename": "GSensorData_2025-11-20_135500.xlsx",
+          "path": "Data_PTI/Test_04/Fzg001_Skoda_Enyaq/GSensorData_2025-11-20_135500.xlsx"
+        }
+      ],
+      "Fzg002_Mercedes_EQE": [
+        {
+          "filename": "GSensorData_2025-11-18_141359.xlsx",
+          "path": "Data_PTI/Test_04/Fzg002_Mercedes_EQE/GSensorData_2025-11-18_141359.xlsx"
+        },
+        {
+          "filename": "GSensorData_2025-11-18_141733.xlsx",
+          "path": "Data_PTI/Test_04/Fzg002_Mercedes_EQE/GSensorData_2025-11-18_141733.xlsx"
+        },
+        {
+          "filename": "GSensorData_2025-11-18_142055.xlsx",
+          "path": "Data_PTI/Test_04/Fzg002_Mercedes_EQE/GSensorData_2025-11-18_142055.xlsx"
+        }
+      ],
+      "Fzg003_Suzuki_Swift": [
+        {
+          "filename": "GSensorData_2025-12-16_120154.xlsx",
+          "path": "Data_PTI/Test_04/Fzg003_Suzuki_Swift/GSensorData_2025-12-16_120154.xlsx"
+        }
+      ],
+      "Fzg004_Trabant": [
+        {
+          "filename": "GSensorData_2025-12-16_113509.xlsx",
+          "path": "Data_PTI/Test_04/Fzg004_Trabant/GSensorData_2025-12-16_113509.xlsx"
+        },
+        {
+          "filename": "GSensorData_2025-12-16_113853.xlsx",
+          "path": "Data_PTI/Test_04/Fzg004_Trabant/GSensorData_2025-12-16_113853.xlsx"
+        }
+      ],
+      "Fzg005_Mercedes_E500": [
+        {
+          "filename": "GSensorData_2025-12-16_114835.xlsx",
+          "path": "Data_PTI/Test_04/Fzg005_Mercedes_E500/GSensorData_2025-12-16_114835.xlsx"
+        }
+      ]
+    },
+    "Test_05": {
+      "Fzg005_Mercedes_E500": [
+        {
+          "filename": "GSensorData_2025-12-16_114835.xlsx",
+          "path": "Data_PTI/Test_05/Fzg005_Mercedes_E500/GSensorData_2025-12-16_114835.xlsx"
+        }
+      ]
+    },
+    "Test_06": {
+      "Fzg003_Suzuki_Swift": [
+        {
+          "filename": "GSensorData_2025-12-16_120154.xlsx",
+          "path": "Data_PTI/Test_06/Fzg003_Suzuki_Swift/GSensorData_2025-12-16_120154.xlsx"
+        }
+      ]
+    }
+  }
+}
